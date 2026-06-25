@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Equipos - Estadio Serafín Ferreira</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap');
+
+        :root {
+            --navy: #0a1628;
+            --navy-light: #12243d;
+            --navy-mid: #1a3355;
+            --gold: #c8a84e;
+            --gold-light: #e2c96d;
+            --gold-dark: #a68a3a;
+            --white: #f0ece2;
+            --gray: #8899aa;
+            --red-accent: #8b2635;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--navy);
+            color: var(--white);
+            overflow-x: hidden;
+        }
+
+        nav {
+            background: rgba(10, 22, 40, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 0 40px;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(200, 168, 78, 0.2);
+        }
+
+        nav .nav-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 70px;
+        }
+
+        nav .logo {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.2em;
+            font-weight: 700;
+            color: var(--gold);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-decoration: none;
+        }
+
+        nav .logo span { color: var(--white); font-weight: 400; }
+
+        nav ul { list-style: none; display: flex; gap: 5px; }
+
+        nav a {
+            color: var(--gray);
+            text-decoration: none;
+            font-size: 0.85em;
+            font-weight: 500;
+            padding: 8px 18px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        nav a:hover, nav a.active { color: var(--navy); background: var(--gold); }
+
+        .hero {
+            margin-top: 70px;
+            position: relative;
+            background: linear-gradient(180deg, var(--navy) 0%, var(--navy-light) 100%);
+            overflow: hidden;
+        }
+
+        .hero-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 80px 40px 40px;
+            text-align: center;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(200, 168, 78, 0.15);
+            border: 1px solid rgba(200, 168, 78, 0.3);
+            color: var(--gold);
+            padding: 6px 20px;
+            border-radius: 30px;
+            font-size: 0.8em;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 25px;
+        }
+
+        .hero h1 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 3.5em;
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .hero h1 .gold { color: var(--gold); }
+
+        .hero-subtitle {
+            font-size: 1.1em;
+            color: var(--gray);
+            margin-bottom: 40px;
+        }
+
+        #canvas-container {
+            width: 100%;
+            max-width: 700px;
+            height: 450px;
+            margin: 0 auto;
+            background: radial-gradient(ellipse at center, var(--navy-mid) 0%, var(--navy) 100%);
+            border-radius: 12px;
+            position: relative;
+            border: 1px solid rgba(200, 168, 78, 0.15);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+        }
+
+        .canvas-badge {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(10, 22, 40, 0.85);
+            border: 1px solid rgba(200, 168, 78, 0.2);
+            padding: 8px 20px;
+            border-radius: 6px;
+            font-size: 0.75em;
+            color: var(--gray);
+            letter-spacing: 1px;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: var(--gold);
+            font-size: 0.9rem;
+            z-index: 20;
+            text-align: center;
+        }
+
+        .spinner {
+            width: 35px;
+            height: 35px;
+            border: 3px solid rgba(200, 168, 78, 0.2);
+            border-top: 3px solid var(--gold);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .section {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 80px 40px;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-tag {
+            font-size: 0.75em;
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .section-header h2 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 2.5em;
+            font-weight: 700;
+            text-transform: uppercase;
+            line-height: 1.15;
+        }
+
+        .section-header h2 .gold { color: var(--gold); }
+
+        .featured-teams {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .featured-card {
+            background: linear-gradient(135deg, var(--navy-light) 0%, var(--navy-mid) 100%);
+            border: 2px solid rgba(200, 168, 78, 0.3);
+            padding: 40px 30px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .featured-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--gold) 0%, var(--gold-dark) 100%);
+        }
+
+        .featured-card:hover {
+            border-color: var(--gold);
+            transform: translateY(-8px);
+            box-shadow: 0 20px 50px rgba(200, 168, 78, 0.2);
+        }
+
+        .featured-card .shield-container {
+            width: 100%;
+            height: 220px;
+            background: radial-gradient(ellipse at center, var(--navy-mid) 0%, var(--navy) 100%);
+            border-radius: 8px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(200, 168, 78, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .featured-card h3 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.6em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            color: var(--gold-light);
+            text-align: center;
+        }
+
+        .featured-card .team-year {
+            font-size: 0.85em;
+            color: var(--gold-dark);
+            margin-bottom: 15px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .featured-card p {
+            color: var(--gray);
+            line-height: 1.8;
+            font-size: 0.9em;
+            text-align: center;
+        }
+
+        .featured-card .team-status {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 6px 15px;
+            border-radius: 4px;
+            font-size: 0.75em;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background: rgba(76, 175, 80, 0.2);
+            color: #81c784;
+            border: 1px solid rgba(76, 175, 80, 0.3);
+        }
+
+        .other-teams {
+            background: var(--navy-light);
+            border: 1px solid rgba(200, 168, 78, 0.1);
+            padding: 40px;
+            border-radius: 12px;
+            margin-top: 60px;
+        }
+
+        .other-teams h3 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.5em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 25px;
+            color: var(--gold);
+            text-align: center;
+        }
+
+        .other-teams-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .other-team-item {
+            background: var(--navy);
+            border: 1px solid rgba(200, 168, 78, 0.1);
+            padding: 20px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .other-team-item:hover {
+            border-color: rgba(200, 168, 78, 0.3);
+            transform: translateY(-3px);
+        }
+
+        .other-team-item h4 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.1em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            color: var(--white);
+        }
+
+        .other-team-item p {
+            color: var(--gray);
+            font-size: 0.85em;
+            line-height: 1.6;
+        }
+
+        .association-section {
+            background: linear-gradient(135deg, var(--navy-light) 0%, var(--navy-mid) 100%);
+            padding: 80px 40px;
+            border-top: 1px solid rgba(200, 168, 78, 0.1);
+            border-bottom: 1px solid rgba(200, 168, 78, 0.1);
+        }
+
+        .association-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .association-text .section-tag { text-align: left; }
+
+        .association-text h2 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 2.2em;
+            font-weight: 700;
+            text-transform: uppercase;
+            line-height: 1.15;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .association-text h2 .gold { color: var(--gold); }
+
+        .association-text p {
+            color: var(--gray);
+            line-height: 1.8;
+            margin-bottom: 15px;
+            font-size: 0.95em;
+        }
+
+        .association-features { margin-top: 25px; }
+
+        .assoc-feature {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .assoc-feature-icon {
+            font-size: 1.5em;
+            color: var(--gold);
+            min-width: 40px;
+        }
+
+        .assoc-feature-text h4 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+            color: var(--gold-light);
+        }
+
+        .assoc-feature-text p {
+            font-size: 0.85em;
+            margin-bottom: 0;
+        }
+
+        #canvas-association {
+            width: 100%;
+            height: 400px;
+            background: radial-gradient(ellipse at center, var(--navy-mid) 0%, var(--navy) 100%);
+            border-radius: 12px;
+            border: 1px solid rgba(200, 168, 78, 0.15);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        footer {
+            background: var(--navy);
+            border-top: 1px solid rgba(200, 168, 78, 0.1);
+            padding: 30px 40px;
+            text-align: center;
+        }
+
+        footer p { font-size: 0.8em; color: var(--gray); }
+        footer .gold { color: var(--gold-dark); }
+
+        @media (max-width: 900px) {
+            .hero h1 { font-size: 2.5em; }
+            .featured-teams { grid-template-columns: 1fr; gap: 25px; }
+            .association-content { grid-template-columns: 1fr; gap: 40px; }
+            .association-text h2 { text-align: center; }
+            .association-text .section-tag { text-align: center; }
+        }
+
+        @media (max-width: 600px) {
+            nav .nav-inner {
+                flex-direction: column;
+                height: auto;
+                padding: 12px 0;
+                gap: 10px;
+            }
+            nav ul { gap: 2px; }
+            nav a { font-size: 0.72em; padding: 6px 12px; }
+            .hero { margin-top: 110px; }
+            .hero h1 { font-size: 2em; }
+            .hero-content { padding: 50px 20px 30px; }
+            #canvas-container { height: 300px; border-radius: 8px; }
+            .section { padding: 50px 20px; }
+            .other-teams { padding: 25px 20px; }
+            .other-teams-grid { grid-template-columns: 1fr; }
+            .association-section { padding: 50px 20px; }
+            #canvas-association { height: 300px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="nav-inner">
+            <a href="inicio.html" class="logo">Serafín <span>Ferreira</span></a>
+            <ul>
+                <li><a href="inicio.html">Inicio</a></li>
+                <li><a href="historia.html">Historia</a></li>
+                <li><a href="equipos.html" class="active">Equipos</a></li>
+                <li><a href="ubicacion.html">Ubicación</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-badge">Clubes y Asociaciones</div>
+            <h1>Los <span class="gold">Equipos</span> del Fortín Minero</h1>
+            <p class="hero-subtitle">Los grandes clubes de Llallagua y la tradición futbolística del norte de Potosí</p>
+
+            <div id="canvas-container">
+                <div class="loading" id="loading-main">
+                    <div class="spinner"></div>
+                    <div>Cargando modelo...</div>
+                </div>
+                <div class="canvas-badge">ARRASTRA PARA ROTAR · SCROLL PARA ZOOM</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-header">
+            <div class="section-tag">Los Tres Grandes</div>
+            <h2>Los <span class="gold">Gigantes</span> de Llallagua</h2>
+        </div>
+
+        <div class="featured-teams">
+            <div class="featured-card">
+                <div class="shield-container" id="canvas-racing">
+                    <div class="loading" id="loading-racing">
+                        <div class="spinner"></div>
+                        <div>Cargando...</div>
+                    </div>
+                </div>
+                <h3>Racing Sporting Club</h3>
+                <div class="team-year">Catavi</div>
+                <p>Institución de raíces tradicionales en la región minera. Inspirado en los grandes clubes sudamericanos de la primera mitad del siglo XX, con hinchada fiel y apasionada. Uno de los "grandes" locales que revive el folclore del fútbol de antaño.</p>
+                <span class="team-status">Activo</span>
+            </div>
+
+            <div class="featured-card">
+                <div class="shield-container" id="canvas-ballivian">
+                    <div class="loading" id="loading-ballivian">
+                        <div class="spinner"></div>
+                        <div>Cargando...</div>
+                    </div>
+                </div>
+                <h3>Fútbol Club Ballivián</h3>
+                <div class="team-year">Fundado 21 de enero de 1975</div>
+                <p>Fundado en Llallagua, honra al mariscal José Ballivián, héroe de la Batalla de Ingavi. Nacido en las postrimerías de la era boyante de COMIBOL, se caracteriza por su fútbol técnico y ordenado, siempre dando pelea en torneos regionales.</p>
+                <span class="team-status">Activo</span>
+            </div>
+
+            <div class="featured-card">
+                <div class="shield-container" id="canvas-23marzo">
+                    <div class="loading" id="loading-23marzo">
+                        <div class="spinner"></div>
+                        <div>Cargando...</div>
+                    </div>
+                </div>
+                <h3>Cultural 23 de Marzo</h3>
+                <div class="team-year">Fundado 1964</div>
+                <p>Fundado en Llallagua, rinde homenaje al Día del Mar y a Eduardo Abaroa. Uno de los clubes más respetados y tradicionales de la región, con seis décadas de permanencia, destacando por su trabajo con las bases y presencia constante.</p>
+                <span class="team-status">Activo</span>
+            </div>
+        </div>
+
+        <div class="other-teams">
+            <h3>Otros Clubes Activos</h3>
+            <div class="other-teams-grid">
+                <div class="other-team-item">
+                    <h4>Stormers San Lorenzo</h4>
+                    <p>Fusión de 1981 entre San Lorenzo y Stormers Petrolero. Abanderado de la región en la Primera A de la Asociación de Fútbol Potosí y la Copa Simón Bolívar.</p>
+                </div>
+                <div class="other-team-item">
+                    <h4>Club Atlético Chullpa</h4>
+                    <p>Equipo local con fuerte arraigo en las zonas populares y rurales conurbadas de Llallagua.</p>
+                </div>
+                <div class="other-team-item">
+                    <h4>Huracán Catavi / Llallagua</h4>
+                    <p>Clubes que emulan la garra del Huracán argentino, animadores constantes de la primera división local.</p>
+                </div>
+                <div class="other-team-item">
+                    <h4>Magisterio Rural</h4>
+                    <p>Fundado en 1979, nacido del gremio de profesores rurales del Norte de Potosí, con fútbol disciplinado y competitivo.</p>
+                </div>
+                <div class="other-team-item">
+                    <h4>Universitario UNSXX</h4>
+                    <p>Equipo de la Universidad Nacional Siglo XX, lleva miles de estudiantes al estadio con ambiente juvenil y festivo.</p>
+                </div>
+                <div class="other-team-item">
+                    <h4>Cooperativas Mineras</h4>
+                    <p>Las cooperativas mineras actuales financian sus planteles que compiten con ímpetu en torneos intercooperativos y provinciales.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="association-section">
+        <div class="association-content">
+            <div class="association-text">
+                <div class="section-tag">Organización</div>
+                <h2>Asociación de <span class="gold">Fútbol de Llallagua</span></h2>
+                <p>
+                    La Asociación de Fútbol de Llallagua es el organismo rector del fútbol en la región, responsable de administrar el Estadio Serafín Ferreira y organizar los torneos locales que mantienen viva la tradición futbolística del norte de Potosí.
+                </p>
+                <p>
+                    Bajo su administración, el estadio alberga regularmente partidos de las diferentes categorías, desde la primera división hasta divisiones de ascenso, garantizando que el espíritu del fútbol minero continúe latiendo en cada jornada.
+                </p>
+
+                <div class="association-features">
+                    <div class="assoc-feature">
+                        <div class="assoc-feature-icon"></div>
+                        <div class="assoc-feature-text">
+                            <h4>Administración del Estadio</h4>
+                            <p>Gestiona el uso, mantenimiento y mejoras del Estadio Serafín Ferreira</p>
+                        </div>
+                    </div>
+                    <div class="assoc-feature">
+                        <div class="assoc-feature-icon"></div>
+                        <div class="assoc-feature-text">
+                            <h4>Organización de Torneos</h4>
+                            <p>Coordina competencias oficiales en todas las categorías del fútbol local</p>
+                        </div>
+                    </div>
+                    <div class="assoc-feature">
+                        <div class="assoc-feature-icon"></div>
+                        <div class="assoc-feature-text">
+                            <h4>Deporte Local</h4>
+                            <p>Promueve el desarrollo del fútbol en Llallagua, Catavi y comunidades circundantes</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="canvas-association">
+                <div class="loading" id="loading-assoc">
+                    <div class="spinner"></div>
+                    <div>Cargando modelo...</div>
+                </div>
+                <div class="canvas-badge">MODELO 3D DE LA ASOCIACIÓN</div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>Estadio Serafín Ferreira · Catavi, Llallagua, Potosí, Bolivia · <span class="gold">Patrimonio del Fútbol Minero</span></p>
+    </footer>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+        const BASE_URL = 'https://raw.githubusercontent.com/NewwKing/mis_modelos_3D/main/';
+
+        const canvasConfigs = [
+            { id: 'canvas-container', model: 'serrafin.glb', loadingId: 'loading-main', targetSize: 4 },
+            { id: 'canvas-racing', model: 'racing.glb', loadingId: 'loading-racing', targetSize: 3 },
+            { id: 'canvas-ballivian', model: 'balliviam.glb', loadingId: 'loading-ballivian', targetSize: 3 },
+            { id: 'canvas-23marzo', model: '23demarzo.glb', loadingId: 'loading-23marzo', targetSize: 3 },
+            { id: 'canvas-association', model: 'asociacion.glb', loadingId: 'loading-assoc', targetSize: 4 }
+        ];
+
+        const canvasInstances = [];
+
+        function initCanvas(config) {
+            const container = document.getElementById(config.id);
+            const loadingEl = document.getElementById(config.loadingId);
+            if (!container) return;
+
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x1a3355);
+            scene.fog = new THREE.FogExp2(0x1a3355, 0.03);
+
+            const camera = new THREE.PerspectiveCamera(50, w / h, 0.1, 1000);
+            camera.position.set(4, 3, 5);
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(w, h);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.outputColorSpace = THREE.SRGBColorSpace;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.3;
+            container.appendChild(renderer.domElement);
+
+            const controls = new OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.maxPolarAngle = Math.PI / 2.1;
+            controls.minDistance = 2;
+            controls.maxDistance = 15;
+
+            const ambient = new THREE.AmbientLight(0xffffff, 1.2);
+            scene.add(ambient);
+
+            const dirLight = new THREE.DirectionalLight(0xffffff, 1.5);
+            dirLight.position.set(8, 15, 5);
+            dirLight.castShadow = true;
+            scene.add(dirLight);
+
+            const dirLight2 = new THREE.DirectionalLight(0xffeedd, 0.8);
+            dirLight2.position.set(-8, 10, -8);
+            scene.add(dirLight2);
+
+            const goldLight = new THREE.PointLight(0xc8a84e, 1, 20);
+            goldLight.position.set(-4, 5, -3);
+            scene.add(goldLight);
+
+            const blueLight = new THREE.PointLight(0x3366cc, 0.6, 20);
+            blueLight.position.set(4, 3, -5);
+            scene.add(blueLight);
+
+            const planeGeo = new THREE.PlaneGeometry(30, 30);
+            const planeMat = new THREE.MeshPhongMaterial({ color: 0x0a1628, shininess: 30 });
+            const plane = new THREE.Mesh(planeGeo, planeMat);
+            plane.rotation.x = -Math.PI / 2;
+            plane.position.y = -0.01;
+            plane.receiveShadow = true;
+            scene.add(plane);
+
+            const grid = new THREE.GridHelper(20, 30, 0x1a3355, 0x1a3355);
+            grid.position.y = 0.01;
+            scene.add(grid);
+
+            const instance = {
+                scene, camera, renderer, controls,
+                model: null,
+                container
+            };
+            canvasInstances.push(instance);
+
+            const loader = new GLTFLoader();
+            loader.load(
+                BASE_URL + config.model,
+                function(gltf) {
+                    const model = gltf.scene;
+                    const box = new THREE.Box3().setFromObject(model);
+                    const size = box.getSize(new THREE.Vector3());
+                    const center = box.getCenter(new THREE.Vector3());
+
+                    const maxDim = Math.max(size.x, size.y, size.z);
+                    const scale = config.targetSize / maxDim;
+                    model.scale.setScalar(scale);
+
+                    model.position.x = -center.x * scale;
+                    model.position.z = -center.z * scale;
+                    model.position.y = -box.min.y * scale;
+
+                    model.traverse(function(child) {
+                        if (child.isMesh) {
+                            child.castShadow = true;
+                            child.receiveShadow = true;
+                        }
+                    });
+
+                    scene.add(model);
+                    instance.model = model;
+
+                    if (loadingEl) loadingEl.style.display = 'none';
+
+                    console.log('Modelo cargado:', config.model, 'Tamaño:', size);
+                },
+                function(xhr) {
+                    if (xhr.total) {
+                        const percent = (xhr.loaded / xhr.total * 100).toFixed(0);
+                        console.log(config.model + ': ' + percent + '%');
+                    }
+                },
+                function(error) {
+                    console.error('Error cargando', config.model, ':', error);
+                    if (loadingEl) {
+                        loadingEl.innerHTML = '<div style="color: #ff6b6b; font-size: 0.85em;">Error al cargar<br><small>' + config.model + '</small></div>';
+                    }
+                }
+            );
+
+            window.addEventListener('resize', () => {
+                const w2 = container.clientWidth;
+                const h2 = container.clientHeight;
+                camera.aspect = w2 / h2;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w2, h2);
+            });
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            for (const inst of canvasInstances) {
+                if (inst.model) {
+                    inst.model.rotation.y += 0.003;
+                }
+                inst.controls.update();
+                inst.renderer.render(inst.scene, inst.camera);
+            }
+        }
+
+        canvasConfigs.forEach(config => initCanvas(config));
+        animate();
+    </script>
+
+</body>
+</html>

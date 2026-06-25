@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historia - Estadio Serafín Ferreira</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap');
+
+        :root {
+            --navy: #0a1628;
+            --navy-light: #12243d;
+            --navy-mid: #1a3355;
+            --gold: #c8a84e;
+            --gold-light: #e2c96d;
+            --gold-dark: #a68a3a;
+            --white: #f0ece2;
+            --gray: #8899aa;
+            --red-accent: #8b2635;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--navy);
+            color: var(--white);
+            overflow-x: hidden;
+        }
+
+        nav {
+            background: rgba(10, 22, 40, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 0 40px;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(200, 168, 78, 0.2);
+        }
+
+        nav .nav-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 70px;
+        }
+
+        nav .logo {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.2em;
+            font-weight: 700;
+            color: var(--gold);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-decoration: none;
+        }
+
+        nav .logo span {
+            color: var(--white);
+            font-weight: 400;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 5px;
+        }
+
+        nav a {
+            color: var(--gray);
+            text-decoration: none;
+            font-size: 0.85em;
+            font-weight: 500;
+            padding: 8px 18px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        nav a:hover, nav a.active {
+            color: var(--navy);
+            background: var(--gold);
+        }
+
+        .hero {
+            margin-top: 70px;
+            position: relative;
+            background: linear-gradient(180deg, var(--navy) 0%, var(--navy-light) 100%);
+            overflow: hidden;
+        }
+
+        .hero-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 80px 40px 40px;
+            text-align: center;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(200, 168, 78, 0.15);
+            border: 1px solid rgba(200, 168, 78, 0.3);
+            color: var(--gold);
+            padding: 6px 20px;
+            border-radius: 30px;
+            font-size: 0.8em;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 25px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .hero h1 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 3.5em;
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            animation: fadeInDown 0.8s ease 0.2s both;
+        }
+
+        .hero h1 .gold {
+            color: var(--gold);
+        }
+
+        .hero-subtitle {
+            font-size: 1.1em;
+            color: var(--gray);
+            margin-bottom: 40px;
+            animation: fadeInDown 0.8s ease 0.4s both;
+        }
+
+        #canvas-container {
+            width: 100%;
+            max-width: 700px;
+            height: 450px;
+            margin: 0 auto;
+            background: radial-gradient(ellipse at center, var(--navy-mid) 0%, var(--navy) 100%);
+            border-radius: 12px;
+            position: relative;
+            border: 1px solid rgba(200, 168, 78, 0.15);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 1s ease 0.6s both;
+        }
+
+        .canvas-badge {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(10, 22, 40, 0.85);
+            border: 1px solid rgba(200, 168, 78, 0.2);
+            padding: 8px 20px;
+            border-radius: 6px;
+            font-size: 0.75em;
+            color: var(--gray);
+            letter-spacing: 1px;
+            z-index: 10;
+        }
+
+        .timeline-section {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 80px 40px;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-tag {
+            font-size: 0.75em;
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .section-header h2 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 2.5em;
+            font-weight: 700;
+            text-transform: uppercase;
+            line-height: 1.15;
+        }
+
+        .section-header h2 .gold {
+            color: var(--gold);
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 50px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 20px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(180deg, var(--gold) 0%, var(--gold-dark) 100%);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 50px;
+            background: var(--navy-light);
+            border: 1px solid rgba(200, 168, 78, 0.1);
+            padding: 30px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .timeline-item:hover {
+            border-color: rgba(200, 168, 78, 0.3);
+            transform: translateX(10px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -38px;
+            top: 35px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--gold);
+            border: 3px solid var(--navy);
+            box-shadow: 0 0 0 3px var(--gold);
+        }
+
+        .timeline-year {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.8em;
+            font-weight: 700;
+            color: var(--gold);
+            margin-bottom: 10px;
+        }
+
+        .timeline-title {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.3em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            color: var(--white);
+        }
+
+        .timeline-text {
+            color: var(--gray);
+            line-height: 1.8;
+            font-size: 0.95em;
+        }
+
+        .quote-box {
+            max-width: 800px;
+            margin: 60px auto;
+            background: linear-gradient(135deg, var(--navy-light) 0%, var(--navy-mid) 100%);
+            border: 1px solid rgba(200, 168, 78, 0.2);
+            border-left: 4px solid var(--gold);
+            padding: 40px;
+            border-radius: 8px;
+            position: relative;
+        }
+
+        .quote-box::before {
+            content: '"';
+            position: absolute;
+            top: -20px;
+            left: 20px;
+            font-size: 6em;
+            color: var(--gold);
+            font-family: serif;
+            line-height: 1;
+            opacity: 0.3;
+        }
+
+        .quote-text {
+            font-size: 1.1em;
+            font-style: italic;
+            color: var(--white);
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        .quote-author {
+            color: var(--gold);
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .legacy-section {
+            background: var(--navy-light);
+            padding: 80px 40px;
+            border-top: 1px solid rgba(200, 168, 78, 0.1);
+            border-bottom: 1px solid rgba(200, 168, 78, 0.1);
+        }
+
+        .legacy-content {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .legacy-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .legacy-card {
+            background: var(--navy);
+            border: 1px solid rgba(200, 168, 78, 0.1);
+            padding: 30px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .legacy-card:hover {
+            border-color: rgba(200, 168, 78, 0.3);
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .legacy-icon {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+        }
+
+        .legacy-card h3 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.2em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            color: var(--gold-light);
+        }
+
+        .legacy-card p {
+            color: var(--gray);
+            line-height: 1.7;
+            font-size: 0.9em;
+        }
+
+        footer {
+            background: var(--navy);
+            border-top: 1px solid rgba(200, 168, 78, 0.1);
+            padding: 30px 40px;
+            text-align: center;
+        }
+
+        footer p {
+            font-size: 0.8em;
+            color: var(--gray);
+        }
+
+        footer .gold {
+            color: var(--gold-dark);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 900px) {
+            .hero h1 {
+                font-size: 2.5em;
+            }
+
+            .timeline {
+                padding-left: 40px;
+            }
+
+            .timeline-item::before {
+                left: -33px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            nav .nav-inner {
+                flex-direction: column;
+                height: auto;
+                padding: 12px 0;
+                gap: 10px;
+            }
+
+            nav ul {
+                gap: 2px;
+            }
+
+            nav a {
+                font-size: 0.72em;
+                padding: 6px 12px;
+            }
+
+            .hero {
+                margin-top: 110px;
+            }
+
+            .hero h1 {
+                font-size: 2em;
+            }
+
+            .hero-content {
+                padding: 50px 20px 30px;
+            }
+
+            #canvas-container {
+                height: 300px;
+                border-radius: 8px;
+            }
+
+            .timeline-section {
+                padding: 50px 20px;
+            }
+
+            .timeline {
+                padding-left: 35px;
+            }
+
+            .timeline-item {
+                padding: 20px;
+            }
+
+            .timeline-item::before {
+                left: -28px;
+                width: 12px;
+                height: 12px;
+            }
+
+            .quote-box {
+                padding: 30px 20px;
+            }
+
+            .legacy-section {
+                padding: 50px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="nav-inner">
+            <a href="inicio.html" class="logo">Serafín <span>Ferreira</span></a>
+            <ul>
+                <li><a href="inicio.html">Inicio</a></li>
+                <li><a href="historia.html" class="active">Historia</a></li>
+                <li><a href="equipos.html">Equipos</a></li>
+                <li><a href="ubicacion.html">Ubicación</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-badge">📜 Cronología Histórica</div>
+            <h1>La <span class="gold">Historia</span> del Fortín Minero</h1>
+            <p class="hero-subtitle">Más de 80 años de fútbol, lucha obrera y resistencia en el altiplano boliviano</p>
+
+            <div id="canvas-container">
+                <div class="canvas-badge">🖱️ ARRASTRA PARA ROTAR · SCROLL PARA ZOOM · MODELO 3D</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="timeline-section">
+        <div class="section-header">
+            <div class="section-tag">Línea de Tiempo</div>
+            <h2>Momentos que <span class="gold">Forjaron</span> la Leyenda</h2>
+        </div>
+
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-year">1930s - 1940s</div>
+                <div class="timeline-title">El Origen: Dr. Serafín Ferreira vs El Rey del Estaño</div>
+                <div class="timeline-text">
+                    Durante la época dorada de la minería privada bajo el control del magnate Simón Iturri Patiño, el Dr. Serafín Ferreira, médico comprometido con el bienestar de las familias trabajadoras del campamento, se reunió con Patiño para proponer la construcción de infraestructura deportiva. Tras una acalorada discusión sobre productividad y salud pública, Patiño cedió, dando luz verde a los espacios recreativos que evolucionarían en el actual estadio.
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-year">1952</div>
+                <div class="timeline-title">Revolución Nacional y Nacionalización de las Minas</div>
+                <div class="timeline-text">
+                    Tras la Revolución de 1952, Catavi pasó a ser el corazón administrativo e industrial de la Corporación Minera de Bolivia (COMIBOL). El sindicato minero y la Federación Sindical de Trabajadores Mineros de Bolivia (FSTMB) asumieron un enorme poder político y social. El deporte se convirtió en pilar fundamental de la identidad minera.
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-year">1950s - 1970s</div>
+                <div class="timeline-title">La Era Dorada del Fútbol Minero</div>
+                <div class="timeline-text">
+                    Catavi formó grandes equipos locales y campeones nacionales en diversas disciplinas. Gracias al enorme flujo de dinero de la minería y al poder del sindicalismo, el estadio albergó visitas de los gigantes del fútbol boliviano: The Strongest, Bolívar, Wilstermann, Aurora y San José de Oruro llegaban en tren para medirse contra los seleccionados mineros en partidos épicos.
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-year">1985</div>
+                <div class="timeline-title">Consolidación Estructural y Crisis del Estaño</div>
+                <div class="timeline-text">
+                    El campo deportivo fue remodelado y consolidado estructuralmente. Este año marcó un punto de inflexión: coincidió con la crisis internacional del estaño, la posterior "relocalización" (despido masivo de mineros) y la fundación de la Universidad Nacional Siglo XX. El estadio quedó como monumento a la resistencia de una comunidad que se negaba a desaparecer.
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-year">1981 - Actualidad</div>
+                <div class="timeline-title">Fusiones y Legado Vivo</div>
+                <div class="timeline-text">
+                    El histórico Club San Lorenzo se fusionó con Stormers Petrolero para dar vida al actual Stormers San Lorenzo. Nuevos clubes emergieron: Racing Sporting Club, Cultural 23 de Marzo, FC Ballivián, Atlético Chullpa, Huracán, Magisterio Rural y Universitario de la UNSXX mantienen vivo el espíritu del fútbol en el Serafín Ferreira.
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-year">Siglo XXI</div>
+                <div class="timeline-title">Resistencia y Renovación</div>
+                <div class="timeline-text">
+                    Debido a las exigencias de la Federación Boliviana de Fútbol, el estadio ha pasado por severas inspecciones de seguridad y reacondicionamiento, impulsadas por autoridades municipales de Llallagua y cooperativas mineras locales. El espíritu comunitario sigue sosteniendo este fortín deportivo que compite en la Copa Simón Bolívar.
+                </div>
+            </div>
+        </div>
+
+        <div class="quote-box">
+            <div class="quote-text">
+                "¿Cómo me solicita un campo deportivo, Doctor? Los trabajadores pasarán más tiempo en las canchas que preocupándose en la producción."
+            </div>
+            <div class="quote-author">— Simón Iturri Patiño, "El Rey del Estaño" (respuesta al Dr. Serafín Ferreira)</div>
+        </div>
+    </section>
+
+    <section class="legacy-section">
+        <div class="legacy-content">
+            <div class="section-header">
+                <div class="section-tag">Legado Permanente</div>
+                <h2>Más que un <span class="gold">Estadio</span></h2>
+            </div>
+
+            <div class="legacy-grid">
+                <div class="legacy-card">
+                    <div class="legacy-icon"></div>
+                    <h3>Símbolo Minero</h3>
+                    <p>Construido por y para los trabajadores de COMIBOL, representa la identidad obrera y la lucha por condiciones dignas de vida y recreación.</p>
+                </div>
+
+                <div class="legacy-card">
+                    <div class="legacy-icon"></div>
+                    <h3>Resistencia Sindical</h3>
+                    <p>Testigo de las luchas sociales, la relocalización de 1985 y la capacidad de una comunidad para negarse a desaparecer tras el declive minero.</p>
+                </div>
+
+                <div class="legacy-card">
+                    <div class="legacy-icon"></div>
+                    <h3>Cuna de Campeones</h3>
+                    <p>Formó equipos locales legendarios y recibió a los gigantes del fútbol boliviano en partidos donde la altitud y la garra minera imponían respeto.</p>
+                </div>
+
+                <div class="legacy-card">
+                    <div class="legacy-icon"></div>
+                    <h3>Centro Universitario</h3>
+                    <p>Desde 1985, alberga también al equipo de la Universidad Nacional Siglo XX, integrando la juventud académica al folclore futbolístico regional.</p>
+                </div>
+
+                <div class="legacy-card">
+                    <div class="legacy-icon"></div>
+                    <h3>Fortín de Altura</h3>
+                    <p>A 3,895 msnm, es uno de los estadios más altos de Bolivia y el continente, un verdadero desafío físico para cualquier visitante.</p>
+                </div>
+
+                <div class="legacy-card">
+                    <div class="legacy-icon"></div>
+                    <h3>Espíritu Comunitario</h3>
+                    <p>Mantenido por cooperativas mineras, autoridades municipales y clubes locales, demuestra que el fútbol une y sostiene a la comunidad.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>Estadio Serafín Ferreira · Catavi, Llallagua, Potosí, Bolivia · <span class="gold">Patrimonio del Fútbol Minero</span></p>
+    </footer>
+
+    <script>
+        let scene, camera, renderer, model, controls;
+
+        function init() {
+            const container = document.getElementById('canvas-container');
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x1a3355);
+            scene.fog = new THREE.FogExp2(0x1a3355, 0.035);
+
+            camera = new THREE.PerspectiveCamera(60, w / h, 0.1, 1000);
+            camera.position.set(5, 4, 6);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(w, h);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            container.appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.maxPolarAngle = Math.PI / 2.1;
+            controls.minDistance = 4;
+            controls.maxDistance = 15;
+
+            const ambient = new THREE.AmbientLight(0xffffff, 0.4);
+            scene.add(ambient);
+
+            const dirLight = new THREE.DirectionalLight(0xffeedd, 0.9);
+            dirLight.position.set(8, 15, 5);
+            dirLight.castShadow = true;
+            scene.add(dirLight);
+
+            const goldLight = new THREE.PointLight(0xc8a84e, 0.8, 20);
+            goldLight.position.set(-4, 5, -3);
+            scene.add(goldLight);
+
+            const blueLight = new THREE.PointLight(0x3366cc, 0.5, 20);
+            blueLight.position.set(4, 3, -5);
+            scene.add(blueLight);
+
+            const loader = new THREE.GLTFLoader();
+
+            loader.load(
+                'https://raw.githubusercontent.com/NewwKing/mis_modelos_3D/main/serrafin.glb',
+                function(gltf){
+
+                    model = gltf.scene;
+
+                    const box = new THREE.Box3().setFromObject(model);
+                    const size = box.getSize(new THREE.Vector3());
+                    const center = box.getCenter(new THREE.Vector3());
+
+                    const maxDim = Math.max(size.x,size.y,size.z);
+                    const scale = 4/ maxDim;
+
+                    model.scale.setScalar(scale);
+
+                    model.position.x = -center.x * scale;
+                    model.position.y = 2+center.y * scale;
+                    model.position.z = -center.z * scale;
+
+                    model.traverse(function(child){
+                        if(child.isMesh){
+                            child.castShadow = true;
+                            child.receiveShadow = true;
+                        }
+                    });
+
+                    scene.add(model);
+
+                },
+                undefined,
+                function(error){
+                    console.error(error);
+                }
+            );
+            const planeGeo = new THREE.PlaneGeometry(30, 30);
+            const planeMat = new THREE.MeshPhongMaterial({
+                color: 0x0a1628,
+                shininess: 30
+            });
+            const plane = new THREE.Mesh(planeGeo, planeMat);
+            plane.rotation.x = -Math.PI / 2;
+            plane.position.y = -0.01;
+            plane.receiveShadow = true;
+            scene.add(plane);
+
+            const grid = new THREE.GridHelper(20, 30, 0x1a3355, 0x1a3355);
+            grid.position.y = 0.01;
+            scene.add(grid);
+
+            const particlesGeo = new THREE.BufferGeometry();
+            const count = 200;
+            const positions = new Float32Array(count * 3);
+            for (let i = 0; i < count * 3; i += 3) {
+                positions[i] = (Math.random() - 0.5) * 20;
+                positions[i + 1] = Math.random() * 10;
+                positions[i + 2] = (Math.random() - 0.5) * 20;
+            }
+            particlesGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            const particlesMat = new THREE.PointsMaterial({
+                color: 0xc8a84e,
+                size: 0.05,
+                transparent: true,
+                opacity: 0.6
+            });
+            const particles = new THREE.Points(particlesGeo, particlesMat);
+            scene.add(particles);
+
+            window.addEventListener('resize', () => {
+                const w2 = container.clientWidth;
+                const h2 = container.clientHeight;
+                camera.aspect = w2 / h2;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w2, h2);
+            });
+
+            animate(particles);
+        }
+
+        function animate(particles) {
+            requestAnimationFrame(() => animate(particles));
+
+            if(model){
+                model.rotation.y += 0.003;
+            }
+
+            if (particles) {
+                particles.rotation.y += 0.0003;
+            }
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        init();
+    </script>
+
+</body>
+</html>
